@@ -1,0 +1,10 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+*.db
+*.db-journal
+src/generated/
+.env*
+# Written by next dev
+AGENTS.md

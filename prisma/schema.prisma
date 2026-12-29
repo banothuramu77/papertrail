@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Service {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+enum Stage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+enum EventType {
+  MOVED
+  PUT_ON_HOLD
+  TAKEN_OFF_HOLD
+}
+
+/// Calendar dates are stored as YYYY-MM-DD text, so a time zone can never shift them by a day.
+model Order {
+  reference    String       @id
+  customerName String
+  email        String
+  service      Service
+  receivedOn   String
+  stage        Stage
+  stageSince   String
+  neededBy     String?
+  heldFrom     Stage?
+  holdReason   String?
+  events       OrderEvent[]
+}
+
+/// One row per change made in the app. Rows are only ever added.
+model OrderEvent {
+  id             Int       @id @default(autoincrement())
+  orderReference String
+  order          Order     @relation(fields: [orderReference], references: [reference])
+  type           EventType
+  fromStage      Stage
+  toStage        Stage
+  reason         String?
+  actor          String
+  at             DateTime
+
+  @@index([orderReference])
+}
